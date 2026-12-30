@@ -26,3 +26,29 @@ jobs:
           go mod verify
           go vet ./...
           go test -count=1 ./...
+
+  docker:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build and verify binaries
+        run: |
+          sh scripts/build.sh
+          (cd dist && sha256sum -c SHA256SUMS)
+      - name: Scan a Docker fixture with the binary and image
+        run: sh scripts/smoke.sh dist/stackcheck-linux-${{ matrix.arch }}

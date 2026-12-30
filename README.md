@@ -79,6 +79,13 @@ environment values and full inspection payloads.
 Found a security problem in StackCheck itself? Please report it privately.
 See [SECURITY.md](SECURITY.md).
 
+## Development
+
+Run `go test ./...` for unit tests and the local Docker API fixture. Run
+`go vet ./...` for static checks. The optional `scripts/smoke.sh` test
+starts a temporary container on a disposable Linux Docker runner. It is
+intended for CI, since other containers may affect the scan result.
+
 ## Contributing
 
 Bug reports, new checks, and ideas are welcome. See

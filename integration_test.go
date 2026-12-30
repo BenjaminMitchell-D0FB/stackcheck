@@ -87,3 +87,12 @@ func TestScanOverUnixSocket(t *testing.T) {
 		})
 	}
 }
+func TestCleanScan(t *testing.T) {
+	stack := exampleStack()[2:]
+	stack[0].HostConfig.RestartPolicy.Name = "unless-stopped"
+	testEngine(t, stack, false)
+	var out, errOut bytes.Buffer
+	if code := run([]string{"scan"}, &out, &errOut); code != 0 || !strings.Contains(out.String(), "Score: 100/100 (A)") {
+		t.Fatalf("exit %d: %s %s", code, out.String(), errOut.String())
+	}
+}

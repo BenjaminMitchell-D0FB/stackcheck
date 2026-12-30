@@ -1,0 +1,49 @@
+name: Feature request
+description: Suggest a new check or improvement for StackCheck.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for the suggestion. StackCheck is a read-only audit tool: it reports
+        problems and explains fixes, but it never changes, restarts, or
+        deletes anything on your host. Requests outside that scope are
+        unlikely to be accepted.
+
+        For early ideas and open-ended discussion, please use Discussions
+        instead of an issue.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation where StackCheck currently does not help you.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should StackCheck do?
+      description: For a new check, describe what it should detect and what the finding and fix should say.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+      description: Other tools or workarounds you tried, if any.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which area does this belong to?
+      options:
+        - Exposure
+        - Reliability
+        - Freshness
+        - Data safety
+        - Host health
+        - Report output
+        - Installation
+        - Other
+    validations:
+      required: true

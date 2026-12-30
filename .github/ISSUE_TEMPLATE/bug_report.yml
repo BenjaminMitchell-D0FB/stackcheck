@@ -1,0 +1,72 @@
+name: Bug report
+description: Report something in StackCheck that does not work correctly.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please complete as many fields as possible.
+        Remove passwords, tokens, private keys, and private addresses from
+        everything you paste.
+
+        **Do not use this form for security vulnerabilities.** Report those
+        privately through the Security tab instead. See SECURITY.md.
+  - type: input
+    id: stackcheck-version
+    attributes:
+      label: StackCheck version
+      description: The version or commit you are running, for example v0.1.0.
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: For example Ubuntu 24.04, Debian 12, macOS 15.
+    validations:
+      required: true
+  - type: input
+    id: docker-version
+    attributes:
+      label: Docker version
+      description: Output of `docker --version`, and `docker compose version` if you use Compose.
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did StackCheck report or do?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can this be reproduced?
+      description: The exact command you ran and the relevant parts of your setup. Remove secrets first.
+      placeholder: stackcheck scan
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: StackCheck output
+      description: Paste the relevant part of the report. Remove passwords, tokens, and private addresses.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I removed passwords, tokens, private keys, and private addresses from everything above.
+          required: true
+        - label: This is not a security vulnerability. (If it is, use the Security tab instead.)
+          required: true

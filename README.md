@@ -30,9 +30,10 @@ docker build -t stackcheck:local .
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro stackcheck:local scan
 ```
 
-The container is part of the running stack. Its own socket mount is reported
-as a High finding. Run the binary directly for a scan without that extra
-container. Both methods require access to the Docker socket.
+Docker may include the scanner itself in the running container list. If it
+does, the scanner reports its own socket mount as a High finding and exits 1.
+Run the binary directly for a scan without that extra container. Both methods
+require access to the Docker socket.
 
 ## Example
 

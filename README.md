@@ -2,136 +2,90 @@
 
 **One command. A health and security report for your Docker stack.**
 
-StackCheck audits your running Docker containers and gives you:
+StackCheck examines running Docker containers, scores the checks it performs
+out of 100, and explains which fixes to prioritize. It never modifies your
+Docker resources. See the [roadmap](ROADMAP.md) for planned features.
 
-- A score out of 100 for your stack
-- Plain-English findings, ordered so the most important fixes come first
-- The exact fix for each finding, not just a warning
+## Try the v0.1 scanner
 
-StackCheck is **read-only**. It looks at your stack and reports what it finds.
-It never changes, restarts, or deletes anything on your host.
+Build from source with Go 1.25 or later and a local Docker Engine.
 
-## Example
-
-```text
-$ stackcheck scan
-
-StackCheck report — 14 containers
-
-Score: 62/100 (D)
-
-Top fixes
-1. [CRITICAL] postgres publishes port 5432 on all interfaces (0.0.0.0).
-   Anyone on your network can try to connect to your database.
-   Fix: bind it to localhost in your Compose file:
-     ports:
-       - "127.0.0.1:5432:5432"
-
-2. [HIGH] homeassistant runs privileged.
-   A privileged container has almost the same access as root on the host.
-   Fix: remove `privileged: true` and grant only the devices it needs.
-
-3. [MEDIUM] 5 containers have no restart policy.
-   They will not come back after a reboot or a crash.
-   Fix: add `restart: unless-stopped` to each service.
-```
-
-## What it checks
-
-| Area | Examples |
-| --- | --- |
-| **Exposure** | Ports published on all interfaces, privileged containers, Docker socket mounts, host networking, dangerous capabilities |
-| **Reliability** | Missing restart policies, missing healthchecks, restart loops, out-of-memory kills, log growth |
-| **Freshness** | Old images, unpinned `:latest` tags, containers running stale builds |
-| **Data safety** | Volumes and bind mounts, exposed database ports, data with no backup |
-| **Host health** | Docker disk usage, dangling images and volumes, stopped containers |
-
-Every finding explains the problem in plain English and gives the exact fix,
-ideally a copy-pasteable Compose change. No Docker expertise required to
-understand the report.
-
-## Install
-
-### Docker
-
-```bash
-docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro \
-  ghcr.io/benjaminmitchell-d0fb/stackcheck scan
-```
-
-### Binary
-
-Download the binary for your platform from the
-[latest release](https://github.com/BenjaminMitchell-D0FB/stackcheck/releases),
-then run it directly on the host:
-
-```bash
+```sh
+go build -o stackcheck .
 ./stackcheck scan
 ```
 
-Binaries are published for Linux on amd64 and arm64, including Raspberry Pi.
+The default socket is `/var/run/docker.sock`. Set `DOCKER_HOST` to a local
+`unix://` socket URL for a different installation. Remote endpoints are
+rejected. A scan needs access to the Docker API.
 
-## Usage
+To build both Linux binaries and their checksums, run `sh scripts/build.sh`
+with a fresh output directory. The default is `dist`. Check the files with
+`(cd dist && sha256sum -c SHA256SUMS)` on Linux.
 
-```bash
-stackcheck scan                 # audit the local Docker stack
-stackcheck scan --html          # also write an HTML report
-stackcheck scan --json          # machine-readable JSON output
-stackcheck scan --config stackcheck.yaml
+To build and run the image locally on Linux:
+
+```sh
+docker build -t stackcheck:local .
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro stackcheck:local scan
 ```
 
-Exit codes make StackCheck usable in scripts and CI: `0` when no finding is
-above the configured severity threshold, non-zero otherwise.
+Docker may include the scanner itself in the running container list. If it
+does, the scanner reports its own socket mount as a High finding and exits 1.
+Run the binary directly for a scan without that extra container. Both methods
+require access to the Docker socket.
 
-## Configuration
+## Example
 
-Optional. Create `stackcheck.yaml` next to your Compose file to ignore a
-finding you have already accepted, or to adjust thresholds:
+A three-container fixture with an exposed database, a privileged service,
+and a service without a restart policy scores 62/100 (D). The first fix
+is to limit access to the database. If only local clients need it, bind
+the port to loopback. Containers on the same Docker network can use the
+service name without a host port.
 
-```yaml
-ignore:
-  - check: exposed-port
-    container: postgres
-    reason: "Reachable only from the home LAN, password authentication on."
-```
+## What it checks
 
-Every ignore requires a written reason. An ignored finding is listed in the
-report as ignored, with its reason, instead of disappearing silently.
+- Ports bound to all interfaces over IPv4 or IPv6.
+- Database ports exposed beyond loopback, based on known image names and
+  target ports. A published port alone does not prove internet access.
+- Privileged mode, high-risk added capabilities, host networking, and
+  Docker socket bind mounts.
+- Missing restart policies on services identified by Compose metadata
+  or a health check. Compose one-off jobs are excluded.
 
-## How scoring works
+## Scoring and exit codes
 
-The score starts at 100. Each finding deducts points by severity, with a cap
-per category so one bad area cannot hide everything else. The report shows
-the grade and the top fixes first, so you always know what to do next.
+Start at 100. A Critical finding deducts 20 points, High deducts 12, and
+Medium deducts 6. Exposure deductions are capped at 70 and restart policy
+deductions at 30. The same database mapping produces one finding, including
+when published on both IPv4 and IPv6. Grades start at 90 for A, 80 for B,
+70 for C, and 60 for D. Below 60 is F.
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | No High or Critical findings. Medium findings are still shown. |
+| 1 | At least one High or Critical finding. |
+| 2 | Usage, connection, inspection, or output error. |
+
+An empty stack exits 0 without a score. An incomplete scan exits 2 without
+a partial score. A score of 100 only covers the checks listed above.
 
 ## Security notes
 
-StackCheck only reads from the Docker API and never modifies your stack.
-However, access to the Docker socket is effectively root access to the host,
-even when mounted read-only. That is true for every tool that uses the
-socket, and StackCheck will not pretend otherwise.
-
-If that matters in your setup, run the binary directly on the host instead of
-in a container, or put a socket proxy in front of the Docker socket that only
-allows read requests.
-
-StackCheck has no accounts, no telemetry, and no network calls of its own. Your
-report stays on your machine.
+Access to the Docker socket can grant host-level control, even with a
+read-only mount. Only run trusted builds. StackCheck uses local Docker API
+reads and does not query registries or send telemetry. Reports omit raw
+environment values and full inspection payloads.
 
 Found a security problem in StackCheck itself? Please report it privately.
 See [SECURITY.md](SECURITY.md).
 
-## Why StackCheck
+## Development
 
-Existing tools answer different questions. Docker Bench for Security checks a
-host against the CIS benchmark with over a hundred tests, which is thorough
-but noisy for a home setup. Image scanners check the contents of an image,
-not how your running stack is exposed. Vulnerability scanners check for known
-CVEs, not for a database port published to the whole network.
-
-StackCheck checks the whole running stack the way its owner would want to
-know about it: what is exposed, what will break, what is stale, and what to
-fix first.
+Run `go test ./...` for unit tests and the local Docker API fixture. Run
+`go vet ./...` for static checks. The optional `scripts/smoke.sh` test
+starts a temporary container on a disposable Linux Docker runner. It is
+intended for CI, since other containers may affect the scan result.
 
 ## Contributing
 

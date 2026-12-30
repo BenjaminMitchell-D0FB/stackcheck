@@ -21,7 +21,7 @@ func portFindings(c container.InspectResponse) []finding {
 				continue
 			}
 			ip := binding.HostIP.Unmap()
-			if !ip.IsUnspecified() {
+			if !ip.IsValid() || ip.IsLoopback() || (!ip.IsUnspecified() && !isDatabase(c, port)) {
 				continue
 			}
 			seen[binding.HostPort] = true
@@ -32,6 +32,13 @@ func portFindings(c container.InspectResponse) []finding {
 }
 
 func publishedPort(c container.InspectResponse, port network.Port, host string) finding {
+	if isDatabase(c, port) {
+		return finding{
+			id: "database-exposure", level: critical,
+			evidence: fmt.Sprintf("Database port %s is published on host port %s beyond loopback. Check which clients can reach it.", port, host),
+			fix:      fmt.Sprintf("For local clients use ports: [\"127.0.0.1:%s:%s\"]. For container clients use a shared Docker network and remove the host mapping.", host, port),
+		}.forContainer(c)
+	}
 	return finding{
 		id: "published-port", level: medium,
 		evidence: fmt.Sprintf("Host port %s publishes %s on all interfaces.", host, port),

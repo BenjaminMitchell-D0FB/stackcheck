@@ -108,3 +108,35 @@ run the documented scan on Linux amd64 or arm64. Verification rejects a
 modified binary and an image with the wrong digest. The published examples
 match the tested release.
 
+## Checks before every release
+
+- Test each new check against a risky configuration and a healthy counterpart.
+  Keep earlier checks covered by regression tests.
+- Run CI on pull requests. Enable CodeQL after the first source code lands.
+  Require the relevant checks on `main` once the first runs succeed.
+- Publish a changelog, an example, and tested artifacts for each public release.
+  Use patch releases for fixes between milestones.
+- Verify the release build and update the installation instructions to reflect
+  the features available in that version.
+
+## Constraints for every milestone
+
+- **Read-only Docker access.** Never change, restart, or delete Docker
+  resources. Write reports only when requested. A read-only socket mount
+  does not restrict which Docker API operations a client can call.
+- **Local by default.** No telemetry or external lookups. A local image
+  comparison cannot establish whether a registry has a newer release.
+  StackCheck will not query remote registries in v1.0. Any future registry
+  update check must be explicitly enabled by the user.
+- **Protect sensitive data.** Never print raw environment values, credentials,
+  or full inspection payloads. Test redaction in reports and error output.
+- **Report what is known.** A published port is evidence of a binding, not
+  proof of internet reachability. Explain the observed configuration and
+  the conditions that make it risky.
+
+## Help shape the next milestone
+
+Share an example in [Discussions](https://github.com/BenjaminMitchell-D0FB/stackcheck/discussions)
+of a problem you would want StackCheck to catch. Include the expected finding
+and a healthy configuration that should pass. Remove sensitive details first.
+Report vulnerabilities in StackCheck privately using the [security policy](SECURITY.md).

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 
@@ -13,7 +14,13 @@ import (
 
 func testEngine(t *testing.T, stack []container.InspectResponse, failInspect bool) {
 	t.Helper()
-	path := t.TempDir() + "/engine.sock"
+	// macOS limits Unix socket paths to 103 bytes.
+	dir, err := os.MkdirTemp("/tmp", "stackcheck-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { os.Remove(dir) })
+	path := dir + "/engine.sock"
 	listener, err := net.Listen("unix", path)
 	if err != nil {
 		t.Fatal(err)

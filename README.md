@@ -8,10 +8,10 @@ Docker resources. See the [roadmap](ROADMAP.md) for planned features.
 
 ## Try the v0.1 scanner
 
-Build from source with Go 1.25 or later and a local Docker Engine.
+Build from source with Go 1.26 or later and a local Docker Engine.
 
 ```sh
-go build -o stackcheck .
+go build -o stackcheck ./cmd/stackcheck
 ./stackcheck scan
 ```
 

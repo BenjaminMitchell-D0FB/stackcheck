@@ -1,4 +1,4 @@
-package main
+package docker
 
 import (
 	"context"
@@ -30,7 +30,8 @@ func dockerHost() (string, error) {
 	return host, nil
 }
 
-func readContainers(ctx context.Context) ([]container.InspectResponse, error) {
+// ReadContainers returns the running containers from the local Docker Engine.
+func ReadContainers(ctx context.Context) ([]container.InspectResponse, error) {
 	host, err := dockerHost()
 	if err != nil {
 		return nil, err

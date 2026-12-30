@@ -1,4 +1,4 @@
-package main
+package docker
 
 import (
 	"context"
@@ -13,7 +13,7 @@ func TestLocalDockerOnly(t *testing.T) {
 		}
 	}
 	t.Setenv("DOCKER_HOST", "unix://"+t.TempDir()+"/missing.sock")
-	if _, err := readContainers(context.Background()); err == nil {
+	if _, err := ReadContainers(context.Background()); err == nil {
 		t.Fatal("missing socket reported success")
 	}
 }

@@ -1,8 +1,9 @@
-package main
+package audit
 
 import (
-	"github.com/moby/moby/api/types/container"
 	"testing"
+
+	"github.com/moby/moby/api/types/container"
 )
 
 func TestHostAccess(t *testing.T) {
@@ -15,7 +16,7 @@ func TestHostAccess(t *testing.T) {
 	for _, rw := range []bool{false, true} {
 		c.Mounts[0].RW = rw
 		got := hostFindings(c)
-		if len(got) != 2 || got[0].id != "host-network" || got[1].id != "docker-socket" {
+		if len(got) != 2 || got[0].ID != "host-network" || got[1].ID != "docker-socket" {
 			t.Fatalf("got %v", got)
 		}
 	}

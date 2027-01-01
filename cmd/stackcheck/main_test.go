@@ -23,14 +23,3 @@ func TestCLI(t *testing.T) {
 		}
 	}
 }
-func TestReportEscapesControlCharacters(t *testing.T) {
-	c := exampleStack()
-	c[0].Name = "database\x1b[31m"
-	var out bytes.Buffer
-	if err := writeReport(&out, len(c), audit(c)); err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(out.String(), "\x1b") {
-		t.Fatal("terminal control sequence leaked")
-	}
-}

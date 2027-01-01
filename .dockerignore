@@ -1,5 +1,10 @@
 *
 !go.mod
 !go.sum
-!*.go
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+**/*_test.go
+internal/testfixture/
 !Dockerfile

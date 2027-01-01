@@ -1,8 +1,9 @@
-package main
+package audit
 
 import (
-	"github.com/moby/moby/api/types/container"
 	"testing"
+
+	"github.com/moby/moby/api/types/container"
 )
 
 func TestRestartPolicy(t *testing.T) {

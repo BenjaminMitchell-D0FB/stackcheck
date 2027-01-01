@@ -1,10 +1,11 @@
-package main
+package audit
 
 import (
-	"github.com/moby/moby/api/types/container"
-	"github.com/moby/moby/api/types/network"
 	"path"
 	"strings"
+
+	"github.com/moby/moby/api/types/container"
+	"github.com/moby/moby/api/types/network"
 )
 
 func isDatabase(c container.InspectResponse, port network.Port) bool {

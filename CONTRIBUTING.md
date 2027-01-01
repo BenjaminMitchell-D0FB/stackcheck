@@ -37,6 +37,22 @@ keep that scope.
 You do not need write access to this repository to contribute. All changes go
 through pull requests, including the maintainer's.
 
+## Package responsibilities
+
+- `cmd/stackcheck` owns the command line, scan timeout, and exit codes.
+  Keep end-to-end tests here.
+- `internal/docker` reads local Docker metadata. Keep the client and socket
+  handling here, and return errors before reporting incomplete scans.
+- `internal/audit` evaluates a snapshot, ranks findings, and computes the
+  score. Add checks and their tests here. Keep Docker API calls out of checks.
+- `internal/report` renders the audit result. New output formats should
+  reuse the same findings and score.
+- `internal/testfixture` holds shared sample stacks for tests only.
+
+The command coordinates these packages. Reporting depends on audit results.
+The audit and Docker packages can be tested independently. Keep tests alongside
+the code they exercise.
+
 ## Writing a check
 
 A good StackCheck check:

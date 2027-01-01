@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/moby/moby/api/types/container"
+
+	"github.com/BenjaminMitchell-D0FB/stackcheck/internal/testfixture"
 )
 
 func testEngine(t *testing.T, stack []container.InspectResponse, failInspect bool) {
@@ -75,10 +77,10 @@ func TestScanOverUnixSocket(t *testing.T) {
 		code  int
 		want  string
 	}{
-		{"example", exampleStack(), false, 1, "Score: 62/100 (D)"},
+		{"example", testfixture.ExampleStack(), false, 1, "Score: 62/100 (D)"},
 		{"empty", nil, false, 0, "No running containers"},
-		{"medium", exampleStack()[2:], false, 0, "[MEDIUM]"},
-		{"failure", exampleStack(), true, 2, "inspection failed"},
+		{"medium", testfixture.ExampleStack()[2:], false, 0, "[MEDIUM]"},
+		{"failure", testfixture.ExampleStack(), true, 2, "inspection failed"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			testEngine(t, tc.stack, tc.fail)
@@ -94,8 +96,9 @@ func TestScanOverUnixSocket(t *testing.T) {
 		})
 	}
 }
+
 func TestCleanScan(t *testing.T) {
-	stack := exampleStack()[2:]
+	stack := testfixture.ExampleStack()[2:]
 	stack[0].HostConfig.RestartPolicy.Name = "unless-stopped"
 	testEngine(t, stack, false)
 	var out, errOut bytes.Buffer
